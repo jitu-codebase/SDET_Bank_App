@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id              String   @id @default(cuid())
+  firstName       String
+  lastName        String
+  dob             String
+  email           String   @unique
+  mobile          String   @unique
+  pan             String?
+  aadhaar         String?
+  panFileUrl      String?
+  addressLine     String?
+  city            String?
+  state           String?
+  pincode         String?
+  incomeSource    String?
+  salaryRange     String?
+  investmentInterests String? // JSON string for multi-select
+  onboardingStep  Int      @default(1)
+  onboardingComplete Boolean @default(false)
+  username        String   @unique
+  password        String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  accounts        Account[]
+}
+
+model Account {
+  id          String   @id @default(cuid())
+  accountNumber String @unique
+  customerId  String
+  balance     Float    @default(0)
+  accountType String   @default("SAVINGS")
+  status      String   @default("ACTIVE")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  customer    Customer  @relation(fields: [customerId], references: [id])
+  transactions Transaction[]
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  txnId       String   @unique
+  accountId   String
+  type        String   // deposit, withdraw, transfer
+  amount      Float
+  status      String   @default("SUCCESS") // SUCCESS, FAILED, PENDING
+  description String?
+  toAccountId String?  // for transfers
+  createdAt   DateTime @default(now())
+
+  account     Account  @relation(fields: [accountId], references: [id])
+}
+
+model OtpVerification {
+  id        String   @id @default(cuid())
+  mobile    String
+  otp       String
+  verified  Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  entity    String
+  entityId  String?
+  details   String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+}
+
+model CrudItem {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  category    String?
+  price       Float    @default(0)
+  quantity    Int      @default(0)
+  status      String   @default("active") // active, inactive, archived
+  tags        String?  // JSON string array
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
